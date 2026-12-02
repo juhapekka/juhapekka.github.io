@@ -17,12 +17,49 @@ main {
     padding: 24px 0 30px;
 }
 
+.board-frame {
+    display: grid;
+    grid-template-columns: 1.6rem minmax(0, 1fr) 1.6rem;
+    grid-template-rows: 1.6rem auto 1.6rem;
+    grid-template-areas:
+        ". cols-top ."
+        "rows-left board rows-right"
+        ". cols-bottom .";
+    margin-bottom: 16px;
+    background: #d2a66d;
+    border-radius: 4px;
+    box-shadow: 0 18px 48px #05080688;
+}
+
+.board-coordinates {
+    display: grid;
+    place-items: center;
+    color: #30231e;
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1;
+    user-select: none;
+}
+
+.board-cols {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.board-rows {
+    grid-template-rows: repeat(8, minmax(0, 1fr));
+}
+
+.cols-top { grid-area: cols-top; }
+.cols-bottom { grid-area: cols-bottom; }
+.rows-left { grid-area: rows-left; }
+.rows-right { grid-area: rows-right; }
+
 #board {
+    grid-area: board;
     display: grid;
     grid-template-columns: repeat(8, 1fr);
     grid-template-rows: repeat(8, minmax(0, 1fr));
-    border: 7px solid #d2a66d;
-    box-shadow: 0 18px 48px #05080688;aspect-ratio: 1;
+    aspect-ratio: 1;
 }
 
 .square {

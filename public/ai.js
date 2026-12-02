@@ -22,16 +22,16 @@ function evaluateSituationForBlack(tilanne) {
 
 		const tyyppi = nappula.toLowerCase();
 		// mustat nappulat kasvattaa pisteitä/valkoiset pienentää
-		const varikerroin = getPieceColor(nappula) == 'musta' ? 1 : -1
+		const varikerroin = nappula === tyyppi ? 1 : -1;
 
 		// 'JuhaShakki aivot'
 		// keskustan läheisyys parantaa pisteitä. sotilaat saa
 		// keskustasta vähän lisää, ratsut ja lähet enemmän
 		// muut nappulat saa arvioinnissa vain materiaalipisteensä
-		const keskusta = 7 - Math.abs(7 - 2 * column(paikka)) - Math.abs(7 - 2 * row(paikka));
+		const keskusta = 7 - Math.abs(7 - 2 * (paikka & 7)) - Math.abs(7 - 2 * (paikka >> 3));
 		const paikkabonus = tyyppi == 'p'
 			? keskusta * 2
-			: ['n', 'b'].includes(tyyppi)
+			: tyyppi === 'n' || tyyppi === 'b'
 				? keskusta * 3
 				: 0;
 
@@ -42,7 +42,18 @@ function evaluateSituationForBlack(tilanne) {
 }
 
 function orderCapturesFirst(position, moves) {
-	return [...moves].sort((first, second) => Number(Boolean(position[second.to])) - Number(Boolean(position[first.to])));
+	const captures = [];
+	const quiet = [];
+
+	for (const move of moves) {
+		if (position[move.to])
+			captures.push(move);
+		else
+			quiet.push(move);
+	}
+
+	// syönnit ensin
+	return captures.concat(quiet);
 }
 
 // minimax alphabeta karsinnalla.

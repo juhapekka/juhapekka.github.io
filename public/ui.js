@@ -67,7 +67,7 @@ function isWhiteTargetSquare(square) {
 function createSquareButton(square) {
 	const piece = board[square];
 	const colorName = getPieceColor(piece);
-	const isLightSquare = (column(square) + row(square)) % 2 === 0;
+	const isLightSquare = (column(square) + row(square)) % 2 === 1;
 	const isSelected = selectedSquare === square;
 	const isTarget = isWhiteTargetSquare(square);
 

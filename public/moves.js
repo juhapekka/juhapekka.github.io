@@ -42,10 +42,16 @@ function addPawnMoves(position, moves, from, attackOnly) {
 
 	moves.push({ from, to: oneStep });
 
-	const isStartingRow = startRow == 1 || startRow == 6;
-	const twoStep = squareIndex(startCol, startRow + 2 * direction);
+	// kahden pitkä siirto sallittu vain oman värin lähtöriviltä
+	const startingRow = movingColor == 'valkoinen' ? 1 : 6;
+	const twoStepRow = startRow + 2 * direction;
 
-	if (isStartingRow && !position[twoStep])
+	if (startRow != startingRow || !isOnBoard(startCol, twoStepRow))
+		return;
+
+	const twoStep = squareIndex(startCol, twoStepRow);
+
+	if (!position[twoStep])
 		moves.push({ from, to: twoStep });
 }
 
@@ -148,6 +154,8 @@ function generateMoves(position, from, attackOnly = false) {
 
 function isSquareAttacked(position, square, attackingColor) {
 	for (let from = 0; from < 64; from += 1) {
+		if (!position[from])
+			continue;
 
 		if (getPieceColor(position[from]) != attackingColor)
 			continue;
@@ -167,6 +175,8 @@ function getLegalMoves(position, movingColor) {
 
 	// käy läpi koko lauta, kuningas pitää käsitellä erikseen
 	for (let from = 0; from < 64; from += 1) {
+		if (!position[from])
+			continue;
 
 		if (getPieceColor(position[from]) != movingColor)
 			continue;
