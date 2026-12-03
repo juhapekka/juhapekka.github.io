@@ -55,10 +55,8 @@ function addPawnMoves(position, moves, from, attackOnly) {
 		moves.push({ from, to: twoStep });
 }
 
-function addKnightMoves(position, moves, from) {
-	const startCol = column(from);
-	const startRow = row(from);
-	const offsets = [ 	[1, 2],
+const KNIGHT_OFFSETS = [
+						[1, 2],
 						[2, 1],
 						[2, -1],
 						[1, -2],
@@ -68,7 +66,24 @@ function addKnightMoves(position, moves, from) {
 						[-1, 2]
 					];
 
-	for (const [colOffset, rowOffset] of offsets) {
+const ATTACK_DIRECTIONS = [
+	[1, 0], [-1, 0], [0, 1], [0, -1],
+	[1, 1], [1, -1], [-1, 1], [-1, -1]
+];
+
+const BISHOP_DIRECTIONS = [
+	[1, 1], [1, -1], [-1, 1], [-1, -1]
+];
+
+const ROOK_DIRECTIONS = [
+	[1, 0], [-1, 0], [0, 1], [0, -1]
+];
+
+function addKnightMoves(position, moves, from) {
+	const startCol = column(from);
+	const startRow = row(from);
+
+	for (const [colOffset, rowOffset] of KNIGHT_OFFSETS) {
 		const targetCol = startCol + colOffset;
 		const targetRow = startRow + rowOffset;
 
@@ -139,11 +154,11 @@ function generateMoves(position, from, attackOnly = false) {
 	else if (pieceType == 'n') 
 		addKnightMoves(position, moves, from);
 	else if (pieceType == 'b')
-		addSlidingMoves(position, moves, from, [[1, 1], [1, -1], [-1, 1], [-1, -1]]);
+		addSlidingMoves(position, moves, from, BISHOP_DIRECTIONS);
 	else if (pieceType == 'r')
-		addSlidingMoves(position, moves, from, [[1, 0], [-1, 0], [0, 1], [0, -1]]);
+		addSlidingMoves(position, moves, from, ROOK_DIRECTIONS);
 	else if (pieceType == 'q')
-		addSlidingMoves(position, moves, from, [[1, 1], [1, -1], [-1, 1], [-1, -1], [1, 0], [-1, 0], [0, 1], [0, -1]]);
+		addSlidingMoves(position, moves, from, ATTACK_DIRECTIONS);
 	else if (pieceType == 'k')
 		addKingMoves(position, moves, from);
 
@@ -153,15 +168,59 @@ function generateMoves(position, from, attackOnly = false) {
 }
 
 function isSquareAttacked(position, square, attackingColor) {
-	for (let from = 0; from < 64; from += 1) {
-		if (!position[from])
-			continue;
+	if (square < 0 || square >= 64)
+		return false;
 
-		if (getPieceColor(position[from]) != attackingColor)
-			continue;
+	const targetCol = column(square);
+	const targetRow = row(square);
+	const white = attackingColor == 'valkoinen';
+	const pawn = white ? 'P' : 'p';
+	const knight = white ? 'N' : 'n';
+	const bishop = white ? 'B' : 'b';
+	const rook = white ? 'R' : 'r';
+	const queen = white ? 'Q' : 'q';
+	const king = white ? 'K' : 'k';
 
-		if (generateMoves(position, from, true).some(move => move.to == square))
+	// sotilaan lähtöruutu on hyökkäyssuuntaan nähden kohteen takana
+	const pawnRow = targetRow + (white ? -1 : 1);
+	for (const colOffset of [-1, 1]) {
+		const pawnCol = targetCol + colOffset;
+
+		if (isOnBoard(pawnCol, pawnRow) && position[squareIndex(pawnCol, pawnRow)] == pawn)
 			return true;
+	}
+
+	if (getPieceColor(position[square]) == attackingColor)
+		return false;
+
+	for (const [colOffset, rowOffset] of KNIGHT_OFFSETS) {
+		const fromCol = targetCol + colOffset;
+		const fromRow = targetRow + rowOffset;
+
+		if (isOnBoard(fromCol, fromRow) && position[squareIndex(fromCol, fromRow)] == knight)
+			return true;
+	}
+
+	// kaikista suunnista vain eka nappula voi uhata linjaa pitkin
+	for (const [colOffset, rowOffset] of ATTACK_DIRECTIONS) {
+		let fromCol = targetCol + colOffset;
+		let fromRow = targetRow + rowOffset;
+		let distance = 1;
+		const slidingPiece = colOffset == 0 || rowOffset == 0 ? rook : bishop;
+
+		while (isOnBoard(fromCol, fromRow)) {
+			const piece = position[squareIndex(fromCol, fromRow)];
+
+			if (piece) {
+				if (piece == queen || piece == slidingPiece || (distance == 1 && piece == king))
+					return true;
+				break;
+			}
+
+			fromCol += colOffset;
+			fromRow += rowOffset;
+			distance += 1;
+		}
 	}
 
 	return false;
